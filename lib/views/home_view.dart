@@ -18,6 +18,13 @@ class HomeView extends StatelessWidget {
           return Stack(
             alignment: Alignment.center,
             children: [
+              if (randomJoke.isRefreshing)
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: LinearProgressIndicator(),
+                ),
               switch (randomJoke) {
                 AsyncError() => const Center(child: Text('Error loading joke')),
                 AsyncLoading() =>
@@ -31,7 +38,7 @@ class HomeView extends StatelessWidget {
               Positioned(
                 bottom: 20,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () => ref.invalidate(randomJokeProvider),
                   child: const Text('Get another joke'),
                 ),
               )
