@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:todo_list/models/joke.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -10,24 +12,32 @@ class HomeView extends StatelessWidget {
         title: const Text('Random Joke Generator'),
       ),
       body: SizedBox.expand(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            const SelectableText(
-              'What kind of bagel can fly?\n\n'
-              'A plain bagel!',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24),
-            ),
-            Positioned(
-              bottom: 20,
-              child: ElevatedButton(
-                onPressed: () {},
-                child: const Text('Get another joke'),
-              ),
-            )
-          ],
-        ),
+        child: Consumer(builder: (context, ref, child) {
+          final randomJoke = ref.watch(randomJokeProvider);
+
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              switch (randomJoke) {
+                AsyncError() => const Center(child: Text('Error loading joke')),
+                AsyncLoading() =>
+                  const Center(child: CircularProgressIndicator()),
+                AsyncValue<Joke>(:final value) => SelectableText(
+                    '${value?.setup}\n\n${value?.punchline}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 24),
+                  ),
+              },
+              Positioned(
+                bottom: 20,
+                child: ElevatedButton(
+                  onPressed: () {},
+                  child: const Text('Get another joke'),
+                ),
+              )
+            ],
+          );
+        }),
       ),
     );
   }
